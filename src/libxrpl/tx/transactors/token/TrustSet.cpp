@@ -5,6 +5,7 @@
 #include <xrpl/beast/utility/Zero.h>
 #include <xrpl/core/ServiceRegistry.h>
 #include <xrpl/ledger/ReadView.h>
+#include <xrpl/ledger/entries/AMMEntry.h>
 #include <xrpl/ledger/helpers/AccountRootHelpers.h>
 #include <xrpl/ledger/helpers/RippleStateHelpers.h>
 #include <xrpl/ledger/helpers/SponsorHelpers.h>
@@ -204,9 +205,9 @@ TrustSet::preclaim(PreclaimContext const& ctx)
             {
                 // pass
             }
-            else if (auto const ammSle = ctx.view.read({ltAMM, sleDst->getFieldH256(sfAMMID)}))
+            else if (AMMEntryR const ammSle(sleDst->at(sfAMMID), ctx.view); ammSle)
             {
-                auto const lpTokens = ammSle->getFieldAmount(sfLPTokenBalance);
+                auto const lpTokens = ammSle->at(sfLPTokenBalance);
                 if (lpTokens == beast::kZero)
                 {
                     return tecAMM_EMPTY;
@@ -633,7 +634,7 @@ TrustSet::doApply()
                     tecINSUF_RESERVE_LINE);
                 !freeTrustLine && bReserveIncrease && !isTesSuccess(ret))
             {
-                JLOG(j_.trace()) << "Delay transaction: Insufficent reserve to "
+                JLOG(j_.trace()) << "Delay transaction: Insufficient reserve to "
                                     "add trust line.";
 
                 // Another transaction could provide XRP to the account and then
@@ -659,7 +660,7 @@ TrustSet::doApply()
             // Reserve is not scaled by load.
             else if (bReserveIncrease && preFeeBalance_ < reserveCreate)
             {
-                JLOG(j_.trace()) << "Delay transaction: Insufficent reserve to "
+                JLOG(j_.trace()) << "Delay transaction: Insufficient reserve to "
                                     "add trust line.";
 
                 // Another transaction could provide XRP to the account and then
@@ -690,7 +691,7 @@ TrustSet::doApply()
     else if (!view().rules().enabled(featureSponsor) && preFeeBalance_ < reserveCreate)
     {
         JLOG(j_.trace()) << "Delay transaction: Line does not exist. "
-                            "Insufficent reserve to create line.";
+                            "Insufficient reserve to create line.";
 
         // Another transaction could create the account and then this
         // transaction would succeed.
@@ -709,7 +710,7 @@ TrustSet::doApply()
         !isTesSuccess(ret))  // Reserve is not scaled by load.
     {
         JLOG(j_.trace()) << "Delay transaction: Line does not exist. "
-                            "Insufficent reserve to create line.";
+                            "Insufficient reserve to create line.";
 
         // Another transaction could create the account and then this
         // transaction would succeed.

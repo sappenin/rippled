@@ -1,3 +1,4 @@
+// cspell:words trustgraph
 #pragma once
 
 #include <csf/Proposal.h>
@@ -152,7 +153,6 @@ class CollectorRef
         {
         }
 
-        // Can't copy
         Any(Any const&) = delete;
         Any&
         operator=(Any const&) = delete;
@@ -333,7 +333,6 @@ public:
     {
     }
 
-    // Non-copyable
     CollectorRef(CollectorRef const& c) = delete;
     CollectorRef&
     operator=(CollectorRef& c) = delete;
